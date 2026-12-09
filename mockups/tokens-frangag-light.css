@@ -1,0 +1,180 @@
+/* GENERATO da tools/build-css.mjs — non modificare a mano */
+@font-face { font-family: 'Inter Byloth'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../src/byloth/fonts/inter-latin-opsz.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter Byloth'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../src/byloth/fonts/inter-latin-ext-opsz.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+:root {
+  /* primitivi · neutri (moss) */
+  --by-ink-0: #FFFFFF;
+  --by-ink-25: #F4F9F7;
+  --by-ink-50: #EAF4EF;
+  --by-ink-100: #CFDFD7;
+  --by-ink-200: #A3BEB0;
+  --by-ink-300: #769988;
+  --by-ink-400: #5C786A;
+  --by-ink-500: #354F42;
+  --by-ink-600: #243B2F;
+  --by-ink-650: #1F352A;
+  --by-ink-700: #1A2C23;
+  --by-ink-750: #15241D;
+  --by-ink-800: #111C17;
+  --by-ink-850: #0D1812;
+  --by-ink-900: #0A120E;
+  --by-ink-950: #060C09;
+
+  /* primitivi · accento (green) */
+  --by-accent-50: #E7FAF0;
+  --by-accent-100: #C9F3DD;
+  --by-accent-200: #9DE9C2;
+  --by-accent-300: #68DCA2;
+  --by-accent-400: #34C985;
+  --by-accent-500: #1FAE6D;
+  --by-accent-600: #137F4F;
+  --by-accent-700: #0F6A41;
+  --by-accent-800: #0C5133;
+  --by-accent-900: #083A24;
+  --by-accent-on: #03140C;
+
+  /* primitivi · stati */
+  --by-status-success: #3DD68C;
+  --by-status-warning: #F5B94A;
+  --by-status-danger: #FF6B7A;
+  --by-status-info: #5AA9FF;
+
+  /* semantici (light) */
+  --by-bg: var(--by-ink-25);
+  --by-bg-sunken: var(--by-ink-0);
+  --by-surface-1: var(--by-ink-0);
+  --by-surface-2: var(--by-ink-0);
+  --by-surface-3: var(--by-ink-50);
+  --by-surface-overlay: var(--by-ink-0);
+  --by-surface-raised: var(--by-ink-50);
+  --by-text: var(--by-ink-900);
+  --by-text-secondary: var(--by-ink-650);
+  --by-text-muted: var(--by-ink-500);
+  --by-text-disabled: var(--by-ink-300);
+  --by-border-subtle: color-mix(in srgb, var(--by-ink-900) 8%, transparent);
+  --by-border: color-mix(in srgb, var(--by-ink-900) 12%, transparent);
+  --by-border-strong: var(--by-ink-400);
+  --by-accent: var(--by-accent-600);
+  --by-accent-hover: var(--by-accent-700);
+  --by-accent-active: var(--by-accent-800);
+  --by-accent-text: var(--by-accent-700);
+  --by-on-accent: var(--by-ink-0);
+  --by-accent-soft: color-mix(in srgb, var(--by-accent-600) 10%, transparent);
+  --by-accent-soft-hover: color-mix(in srgb, var(--by-accent-600) 16%, transparent);
+  --by-accent-glow: color-mix(in srgb, var(--by-accent-600) 30%, transparent);
+  --by-state-hover: color-mix(in srgb, var(--by-ink-900) 5%, transparent);
+  --by-state-active: color-mix(in srgb, var(--by-ink-900) 9%, transparent);
+  --by-state-selected: color-mix(in srgb, var(--by-accent-600) 10%, transparent);
+  --by-focus-ring: var(--by-accent-600);
+  --by-scrim: color-mix(in srgb, var(--by-ink-900) 40%, transparent);
+  --by-glass: color-mix(in srgb, var(--by-ink-0) 80%, transparent);
+  --by-glass-overlay: color-mix(in srgb, var(--by-ink-0) 88%, transparent);
+  --by-glass-dialog: color-mix(in srgb, var(--by-ink-0) 94%, transparent);
+  --by-tooltip-bg: var(--by-ink-900);
+  --by-tooltip-text: var(--by-ink-50);
+  --by-snackbar-action: var(--by-accent-300);
+  --by-scrollbar: var(--by-ink-200);
+  --by-scrollbar-hover: var(--by-ink-300);
+  --by-text-shadow: var(--by-ink-0);
+  --by-switch-thumb: var(--by-ink-0);
+  --by-switch-track: var(--by-ink-200);
+  --by-success: var(--by-status-success);
+  --by-warning: var(--by-status-warning);
+  --by-danger: var(--by-status-danger);
+  --by-info: var(--by-status-info);
+
+  /* spaziature */
+  --by-space-0: 0;
+  --by-space-1: 4px;
+  --by-space-2: 8px;
+  --by-space-3: 12px;
+  --by-space-4: 16px;
+  --by-space-5: 20px;
+  --by-space-6: 24px;
+  --by-space-8: 32px;
+  --by-space-10: 40px;
+  --by-space-12: 48px;
+  --by-space-16: 64px;
+  --by-space-0_5: 2px;
+  --by-space-1_5: 6px;
+
+  /* raggi */
+  --by-radius-xs: 4px;
+  --by-radius-sm: 6px;
+  --by-radius-md: 10px;
+  --by-radius-lg: 14px;
+  --by-radius-xl: 20px;
+  --by-radius-pill: 999px;
+
+  /* tipografia */
+  --by-font: 'Inter Byloth', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --by-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
+  --by-text-2xs: 11px;
+  --by-text-xs: 12px;
+  --by-text-sm: 13px;
+  --by-text-md: 14px;
+  --by-text-lg: 16px;
+  --by-text-xl: 18px;
+  --by-text-2xl: 22px;
+  --by-text-3xl: 28px;
+  --by-text-4xl: 36px;
+  --by-text-display: clamp(26px, 1.4rem + 1.6vw, 44px);
+  --by-weight-regular: 400;
+  --by-weight-medium: 500;
+  --by-weight-semibold: 600;
+  --by-weight-bold: 700;
+  --by-leading-tight: 1.15;
+  --by-leading-snug: 1.3;
+  --by-leading-normal: 1.5;
+  --by-tracking-tight: -0.02em;
+  --by-tracking-snug: -0.01em;
+  --by-tracking-normal: 0;
+  --by-tracking-wide: 0.06em;
+
+  /* ombre */
+  --by-shadow-1: 0 1px 2px rgb(16 24 40 / 0.08);
+  --by-shadow-2: 0 1px 3px rgb(16 24 40 / 0.08), 0 6px 16px rgb(16 24 40 / 0.08);
+  --by-shadow-3: 0 2px 6px rgb(16 24 40 / 0.08), 0 16px 40px rgb(16 24 40 / 0.14);
+  --by-shadow-4: 0 4px 12px rgb(16 24 40 / 0.10), 0 28px 64px rgb(16 24 40 / 0.20);
+
+  /* movimento */
+  --by-dur-none: 1ms;
+  --by-dur-instant: 80ms;
+  --by-dur-fast: 140ms;
+  --by-dur-base: 200ms;
+  --by-dur-slow: 280ms;
+  --by-dur-drawer: 420ms;
+  --by-dur-slower: 400ms;
+  --by-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --by-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --by-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --by-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --by-ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* dimensioni */
+  --by-size-appbar: 56px;
+  --by-size-sidebar: 248px;
+  --by-size-sidebar-closed: 64px;
+  --by-size-player: 80px;
+  --by-size-control: 40px;
+  --by-size-control-sm: 32px;
+  --by-size-touch: 44px;
+  --by-size-icon: 22px;
+  --by-size-icon-sm: 18px;
+
+  /* livelli */
+  --by-z-base: 0;
+  --by-z-raised: 1;
+  --by-z-sticky: 10;
+  --by-z-appbar: 1100;
+  --by-z-drawer: 1200;
+  --by-z-player: 1250;
+  --by-z-modal: 1300;
+  --by-z-popover: 1400;
+  --by-z-toast: 1500;
+  --by-z-tooltip: 1600;
+}

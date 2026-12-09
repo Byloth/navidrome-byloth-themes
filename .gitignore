@@ -1,0 +1,15 @@
+# dipendenze e risultati dei test
+node_modules/
+test-results/
+test-report/
+.auth/
+
+# tutto ciò che riguarda un'istanza Navidrome specifica (libreria, copertine, configurazione locale)
+dev/
+shots/
+tests/*-snapshots/
+mockups/covers/
+mockups/album-*.html
+tools/local.env
+tools/_lp.mjs
+tools/probe.mjs

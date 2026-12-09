@@ -1,0 +1,34 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit componenti</title><link id="tokens" rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="mockup.css"></head><body><div class="kit"><section class="row"><span class="overline">Tema</span>
+<div class="segmented" id="themes"><button aria-pressed="true" data-css="tokens">Byloth - Dark</button><button aria-pressed="false" data-css="tokens-byloth-light">Byloth - Light</button><button aria-pressed="false" data-css="tokens-frangag-dark">Frangag - Dark</button><button aria-pressed="false" data-css="tokens-frangag-light">Frangag - Light</button></div></section>
+<section><h3>Bottoni — riposo · hover · focus · pressione · disabilitato</h3><div class="row">
+<div><button class="btn"><i data-i="shuffle"></i>Casuale</button><div class="state-label">riposo</div></div>
+<div><button class="btn is-hover"><i data-i="shuffle"></i>Casuale</button><div class="state-label">hover</div></div>
+<div><button class="btn is-focus"><i data-i="shuffle"></i>Casuale</button><div class="state-label">focus</div></div>
+<div><button class="btn is-active"><i data-i="shuffle"></i>Casuale</button><div class="state-label">pressione</div></div>
+<div><button class="btn" disabled><i data-i="shuffle"></i>Casuale</button><div class="state-label">disabilitato</div></div>
+<div><button class="btn btn-primary">Salva</button><div class="state-label">primario</div></div>
+<div><button class="btn btn-primary is-hover">Salva</button><div class="state-label">primario hover</div></div>
+<div><button class="btn-play"><i data-i="play"></i></button><div class="state-label">play</div></div>
+<div><button class="btn-play is-hover"><i data-i="play"></i></button><div class="state-label">play hover</div></div>
+<div><button class="btn-icon"><i data-i="heart"></i></button><button class="btn-icon is-hover"><i data-i="heart"></i></button><button class="btn-icon is-on"><i data-i="heartFill"></i></button><div class="state-label">icona · hover · attivo</div></div>
+</div></section>
+<section><h3>Campi</h3><div class="row" style="align-items:flex-start">
+<div class="search"><i data-i="search"></i>Cerca</div><div class="search is-focus"><i data-i="search"></i>Daft|</div>
+<div class="field" style="width:260px;margin:0"><label>Nome playlist</label><div class="input">Viaggio in auto</div></div>
+<div class="field" style="width:260px;margin:0"><label>Nome playlist (focus)</label><div class="input is-focus">In macc|</div></div></div></section>
+<section style="position:relative;height:300px"><h3>Overlay</h3>
+<div class="menu" style="left:0;top:48px"><div class="mi"><i data-i="playNext"></i>Riproduci come successivo</div><div class="mi is-hover"><i data-i="queue"></i>Aggiungi alla coda</div><div class="mi"><i data-i="playlistAdd"></i>Aggiungi alla playlist</div><div class="sep"></div><div class="mi"><i data-i="album"></i>Info</div></div>
+<div class="tooltip" style="left:280px;top:56px">Aggiungi alla coda</div>
+<div class="snackbar" style="position:absolute;left:280px;top:110px">3 brani aggiunti alla coda<button class="btn">Annulla</button></div>
+<div class="dialog" style="position:absolute;left:640px;top:40px"><h2>Aggiungi alla playlist</h2><div class="body">Scegli una playlist esistente o creane una nuova.<div class="field"><label>Playlist</label><div class="input is-focus">Viaggio in auto</div></div></div><div class="foot"><button class="btn">Annulla</button><button class="btn btn-primary">Aggiungi</button></div></div>
+</section>
+<section style="position:relative;height:260px;background:url(covers/c11.jpg) center/cover;border-radius:var(--by-radius-lg)"><h3 style="padding:12px;margin:0;background:var(--by-bg)">Vetro, segmentato, avatar, barra di selezione</h3>
+<div class="menu glass" style="left:24px;top:64px"><div class="overline" style="padding:6px 12px">Disposizione</div><div style="padding:4px 6px"><div class="segmented"><button aria-pressed="true">Griglia</button><button aria-pressed="false">Tabella</button></div></div><div class="sep"></div><div class="mi"><span class="check"><i data-i="check"></i></span>Artista</div><div class="mi"><span class="check"><i data-i="box"></i></span>Anno</div></div>
+<div style="position:absolute;left:300px;top:80px;display:flex;gap:16px"><span class="avatar"><img src="covers/c08.jpg"></span><span class="avatar"><img src="covers/c15.jpg"></span></div>
+<div class="selbar glass" style="bottom:16px"><button class="btn-icon"><i data-i="close"></i></button><span class="count">3 selezionati</span><button class="btn"><i data-i="play"></i>Riproduci</button><button class="btn"><i data-i="playNext"></i>Come successivo</button><button class="btn"><i data-i="queue"></i>In coda</button><button class="btn"><i data-i="playlistAdd"></i>Playlist</button></div>
+</section></div><script src="icons.js"></script><script>
+const sel = (b) => { document.getElementById('tokens').href = b.dataset.css + '.css'; document.querySelectorAll('#themes button').forEach((x) => x.setAttribute('aria-pressed', x === b)) }
+document.querySelectorAll('#themes button').forEach((b) => b.addEventListener('click', () => sel(b)))
+const q = new URLSearchParams(location.search).get('tema'); if (q) sel(document.querySelector(`#themes [data-css="${q}"]`))
+</script></body></html>

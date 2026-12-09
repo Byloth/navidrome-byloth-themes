@@ -1,0 +1,13 @@
+{
+  "name": "byloth-navidrome-theme",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "shoot": "node tools/shoot.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.57.0"
+  }
+}

@@ -1,0 +1,446 @@
+diff --git a/resources/i18n/it.json b/resources/i18n/it.json
+index 6560435..aa317d1 100644
+--- a/resources/i18n/it.json
++++ b/resources/i18n/it.json
+@@ -621,6 +621,7 @@
+                 "theme": "Tema",
+                 "language": "Lingua",
+                 "defaultView": "Vista predefinita",
++                "defaultViewList": "Elenco predefinito",
+                 "desktop_notifications": "Notifiche desktop",
+                 "lastfmNotConfigured": "La chiave API di Last.fm non è configurata",
+                 "lastfmScrobbling": "Esegui lo scrobbling tramite Last.fm",
+diff --git a/ui/src/album/AlbumList.jsx b/ui/src/album/AlbumList.jsx
+index 81e4dcd..a80d018 100644
+--- a/ui/src/album/AlbumList.jsx
++++ b/ui/src/album/AlbumList.jsx
+@@ -31,9 +31,11 @@ import AlbumListActions from './AlbumListActions'
+ import AlbumTableView from './AlbumTableView'
+ import AlbumGridView from './AlbumGridView'
+ import { useRollChanged } from './useRollChanged'
++import { libraryLists, listLink } from '../layout/libraryLists' // [Byloth patch]
+ import albumLists from './albumLists'
+ import {
+   getStoredDefaultView,
++  parseDefaultView,
+   isResourceDefaultView,
+ } from '../personal/defaultViews'
+ import config from '../config'
+@@ -238,6 +240,12 @@ const AlbumList = (props) => {
+   // reload with correct filter/sort params
+   if (!location.search) {
+     const type = albumListType || getStoredDefaultView()
++    // [Byloth patch] viste predefinite di Artisti/Tracce ('artist:<tipo>', 'song:<tipo>')
++    const library = !albumListType && /^(artist|song):/.test(type) && parseDefaultView(type)
++    if (library) {
++      const l = libraryLists(library.category)[library.list] || libraryLists(library.category).all
++      return <Redirect to={listLink(library.category, l)} />
++    }
+     if (isResourceDefaultView(type)) {
+       return <Redirect to={`/${type}`} />
+     }
+diff --git a/ui/src/i18n/en.json b/ui/src/i18n/en.json
+index f2077b6..3f3e350 100644
+--- a/ui/src/i18n/en.json
++++ b/ui/src/i18n/en.json
+@@ -684,6 +684,7 @@
+           "browser": "Match browser"
+         },
+         "defaultView": "Default View",
++        "defaultViewList": "Default list",
+         "desktop_notifications": "Desktop Notifications",
+         "lastfmNotConfigured": "Last.fm API-Key is not configured",
+         "lastfmScrobbling": "Scrobble to Last.fm",
+diff --git a/ui/src/layout/Menu.jsx b/ui/src/layout/Menu.jsx
+index 45f40b2..06ad175 100644
+--- a/ui/src/layout/Menu.jsx
++++ b/ui/src/layout/Menu.jsx
+@@ -1,15 +1,20 @@
+-import React, { useState } from 'react'
++import React, { useEffect, useState } from 'react'
++import { useLocation } from 'react-router-dom'
+ import { useSelector } from 'react-redux'
+ import { Divider, makeStyles } from '@material-ui/core'
+ import clsx from 'clsx'
+ import { useTranslate, MenuItemLink, getResources } from 'react-admin'
+ import ViewListIcon from '@material-ui/icons/ViewList'
+-import AlbumIcon from '@material-ui/icons/Album'
++// [Byloth patch] intestazione Album con il disco "vuoto", come le icone di Artisti e Tracce
++import AlbumIcon from '@material-ui/icons/AlbumOutlined'
++import AlbumFilledIcon from '@material-ui/icons/Album'
+ import SubMenu from './SubMenu'
+ import { humanize, pluralize } from 'inflection'
+ import albumLists from '../album/albumLists'
+ import PlaylistsSubMenu from './PlaylistsSubMenu'
+ import LibrarySelector from '../common/LibrarySelector'
++// [Byloth patch] gruppi Artisti/Tracce con viste rapide, apertura esclusiva
++import { libraryLists, listLink, isListActive, groupOf, groupHasActive, allIcons } from './libraryLists'
+ import config from '../config'
+ 
+ const useStyles = makeStyles((theme) => ({
+@@ -64,6 +69,63 @@ const Menu = ({ dense = false }) => {
+     setState((state) => ({ ...state, [menu]: !state[menu] }))
+   }
+ 
++  // [Byloth patch] Album, Artisti e Tracce si aprono in modo esclusivo.
++  // - aprire un gruppo chiude gli altri (la vista principale non cambia);
++  // - chiudere un gruppo riapre quello della vista corrente, se diverso; altrimenti non apre nulla;
++  // - cambiando vista resta aperto il gruppo della vista corrente.
++  const location = useLocation()
++  const activeGroup = groupOf(location.pathname)
++  const [openGroup, setOpenGroup] = useState(activeGroup)
++  useEffect(() => {
++    if (activeGroup) setOpenGroup(activeGroup)
++  }, [activeGroup, location.pathname, location.search])
++  const toggleGroup = (group) =>
++    setOpenGroup((current) =>
++      current === group
++        ? activeGroup && activeGroup !== group
++          ? activeGroup
++          : null
++        : group,
++    )
++
++  // [Byloth patch] gruppo chiuso con dentro la voce selezionata: icona piena e intestazione "selezionata"
++  const groupSelected = (group) => groupHasActive(group, location, Object.keys(albumLists))
++  const groupIcon = (group, [Outlined, Filled]) =>
++    groupSelected(group) ? <Filled /> : <Outlined />
++
++  const renderLibraryGroup = (name) => {
++    const resource = resources.find((r) => r.name === name)
++    if (!resource) return null
++    const lists = libraryLists(name)
++    return (
++      <SubMenu
++        key={name}
++        handleToggle={() => toggleGroup(name)}
++        isOpen={openGroup === name}
++        sidebarIsOpen={open}
++        name={translatedResourceName(resource, translate)}
++        icon={groupIcon(name, allIcons[name])}
++        selected={groupSelected(name)}
++        dense={dense}
++      >
++        {Object.keys(lists).map((type) => (
++          <MenuItemLink
++            key={`${name}-${type}`}
++            to={listLink(name, lists[type])}
++            isActive={isListActive(name, lists[type])}
++            activeClassName={classes.active}
++            primaryText={translate(`resources.album.lists.${type}`, {
++              _: type,
++            })}
++            leftIcon={lists[type].icon}
++            sidebarIsOpen={open}
++            dense={dense}
++          />
++        ))}
++      </SubMenu>
++    )
++  }
++
+   const renderResourceMenuItemLink = (resource) => (
+     <MenuItemLink
+       key={resource.name}
+@@ -114,21 +176,28 @@ const Menu = ({ dense = false }) => {
+     >
+       {open && <LibrarySelector />}
+       <SubMenu
+-        handleToggle={() => handleToggle('menuAlbumList')}
+-        isOpen={state.menuAlbumList}
++        handleToggle={() => toggleGroup('album')}
++        isOpen={openGroup === 'album'}
++        selected={groupSelected('album')}
+         sidebarIsOpen={open}
+         name="menu.albumList"
+-        icon={<AlbumIcon />}
++        icon={groupIcon('album', [AlbumIcon, AlbumFilledIcon])}
+         dense={dense}
+       >
+         {Object.keys(albumLists).map((type) =>
+           renderAlbumMenuItemLink(type, albumLists[type]),
+         )}
+       </SubMenu>
+-      {resources.filter(subItems(undefined)).map(renderResourceMenuItemLink)}
++      {renderLibraryGroup('artist')}
++      {renderLibraryGroup('song')}
++      <Divider />
++      {resources
++        .filter(subItems(undefined))
++        .filter((r) => r.name !== 'artist' && r.name !== 'song')
++        .map(renderResourceMenuItemLink)}
++      <Divider />
+       {config.devSidebarPlaylists && open ? (
+         <>
+-          <Divider />
+           <PlaylistsSubMenu
+             state={state}
+             setState={setState}
+diff --git a/ui/src/layout/PlaylistsSubMenu.jsx b/ui/src/layout/PlaylistsSubMenu.jsx
+index f332f68..117f25a 100644
+--- a/ui/src/layout/PlaylistsSubMenu.jsx
++++ b/ui/src/layout/PlaylistsSubMenu.jsx
+@@ -16,6 +16,7 @@ import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
+ import { BiListUl } from 'react-icons/bi'
+ import { useDrop } from 'react-dnd'
+ import SubMenu from './SubMenu'
++import { Artwork } from '../common/Artwork'
+ import { canChangeTracks, OverflowTooltip, useRefreshOnEvents } from '../common'
+ import { DraggableTypes } from '../consts'
+ import { setSidebarPlaylistsOnlyFavourites } from '../actions'
+@@ -50,6 +51,11 @@ const PlaylistMenuItemLink = ({ pls, sidebarIsOpen }) => {
+           </Typography>
+         </OverflowTooltip>
+       }
++      // [Byloth patch] a sinistra la copertina della playlist (mosaico calcolato da Navidrome), in miniatura e
++      // allineata alle icone delle altre voci. Classe fissa: lo stile sta nel tema (byloth-sidebar-cover).
++      leftIcon={
++        <Artwork record={pls} size={64} square className="byloth-sidebar-cover" />
++      }
+       sidebarIsOpen={sidebarIsOpen}
+       dense={false}
+     />
+diff --git a/ui/src/layout/SubMenu.jsx b/ui/src/layout/SubMenu.jsx
+index ee1bf34..3e4cf84 100644
+--- a/ui/src/layout/SubMenu.jsx
++++ b/ui/src/layout/SubMenu.jsx
+@@ -62,6 +62,7 @@ const SubMenu = ({
+   secondaryActionIcon,
+   secondaryActionTitle,
+   secondaryActionActive,
++  selected = false, // [Byloth patch] gruppo chiuso che contiene la vista corrente
+ }) => {
+   const translate = useTranslate()
+   const classes = useStyles()
+@@ -87,6 +88,7 @@ const SubMenu = ({
+       <MenuItem
+         dense={dense}
+         button
++        selected={selected && !isOpen}
+         className={classes.menuHeader}
+         onClick={handleToggle}
+       >
+@@ -98,7 +100,7 @@ const SubMenu = ({
+           color="textSecondary"
+           className={classes.headerText}
+         >
+-          {translate(name)}
++          {translate(name, { _: name }) /* [Byloth patch] nomi già tradotti */}
+         </Typography>
+         {onSecondaryAction && sidebarIsOpen && (
+           <IconButton
+@@ -131,7 +133,7 @@ const SubMenu = ({
+       {sidebarIsOpen || isOpen ? (
+         header
+       ) : (
+-        <Tooltip title={translate(name)} placement="right">
++        <Tooltip title={translate(name, { _: name }) /* [Byloth patch] nomi già tradotti */} placement="right">
+           {header}
+         </Tooltip>
+       )}
+diff --git a/ui/src/layout/libraryLists.jsx b/ui/src/layout/libraryLists.jsx
+new file mode 100644
+index 0000000..58a5ebc
+--- /dev/null
++++ b/ui/src/layout/libraryLists.jsx
+@@ -0,0 +1,89 @@
++// [Byloth patch] Viste rapide per Artisti e Tracce, come quelle degli Album (album/albumLists.jsx).
++// Sono la stessa lista di react-admin con ordinamento/filtri diversi, passati nella query string.
++import React from 'react'
++import { useLocation } from 'react-router-dom'
++import ShuffleIcon from '@material-ui/icons/Shuffle'
++import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
++import FavoriteIcon from '@material-ui/icons/Favorite'
++import StarBorderIcon from '@material-ui/icons/StarBorder'
++import StarIcon from '@material-ui/icons/Star'
++import LibraryAddOutlinedIcon from '@material-ui/icons/LibraryAddOutlined'
++import LibraryAddIcon from '@material-ui/icons/LibraryAdd'
++import VideoLibraryOutlinedIcon from '@material-ui/icons/VideoLibraryOutlined'
++import VideoLibraryIcon from '@material-ui/icons/VideoLibrary'
++import RepeatIcon from '@material-ui/icons/Repeat'
++import MicNoneOutlinedIcon from '@material-ui/icons/MicNoneOutlined'
++import MicIcon from '@material-ui/icons/Mic'
++import MusicNoteOutlinedIcon from '@material-ui/icons/MusicNoteOutlined'
++import MusicNoteIcon from '@material-ui/icons/MusicNote'
++import config from '../config'
++
++// filtro base per risorsa: gli artisti restano quelli "degli album", come nella lista predefinita
++const baseFilter = { artist: { role: 'albumartist' }, song: {} }
++const defaultSort = { artist: 'name', song: 'title' }
++// "Tutti" usa l'icona della categoria, come fa Album (disco): microfono per Artisti, nota per Tracce
++export const allIcons = { artist: [MicNoneOutlinedIcon, MicIcon], song: [MusicNoteOutlinedIcon, MusicNoteIcon] }
++
++/** Icona vuota a riposo, piena quando la vista è quella corrente (come DynamicMenuIcon degli album). */
++const ListIcon = ({ resource, list, icon, activeIcon }) => {
++  const location = useLocation()
++  const Icon = activeIcon && isListActive(resource, list)(null, location) ? activeIcon : icon
++  return <Icon />
++}
++
++export const libraryLists = (resource) => {
++  const f = (extra = {}) => ({ ...baseFilter[resource], ...extra })
++  const lists = {
++    all: { icons: allIcons[resource], sort: defaultSort[resource], order: 'ASC', filter: f() },
++    random: { icons: [ShuffleIcon], sort: 'random', order: 'ASC', filter: f() },
++    ...(config.enableFavourites && {
++      starred: { icons: [FavoriteBorderIcon, FavoriteIcon], sort: 'starred_at', order: 'DESC', filter: f({ starred: true }) },
++    }),
++    ...(config.enableStarRating && {
++      topRated: { icons: [StarBorderIcon, StarIcon], sort: 'rating', order: 'DESC', filter: f({ has_rating: true }) },
++    }),
++    recentlyAdded: { icons: [LibraryAddOutlinedIcon, LibraryAddIcon], sort: resource === 'song' ? 'recently_added' : 'created_at', order: 'DESC', filter: f() },
++    recentlyPlayed: { icons: [VideoLibraryOutlinedIcon, VideoLibraryIcon], sort: 'play_date', order: 'DESC', filter: f() },
++    mostPlayed: { icons: [RepeatIcon], sort: 'play_count', order: 'DESC', filter: f() },
++  }
++  for (const l of Object.values(lists)) {
++    l.icon = <ListIcon resource={resource} list={l} icon={l.icons[0]} activeIcon={l.icons[1]} />
++  }
++  return lists
++}
++
++export const listLink = (resource, l) =>
++  `/${resource}?sort=${l.sort}&order=${l.order}&filter=${encodeURIComponent(JSON.stringify(l.filter))}`
++
++/** La voce è attiva se percorso, ordinamento e filtro coincidono con quelli della vista corrente. */
++export const isListActive = (resource, l) => (match, location) => {
++  if (location.pathname !== `/${resource}`) return false
++  const q = new URLSearchParams(location.search)
++  if (q.get('sort') !== l.sort || q.get('order') !== l.order) return false
++  let filter = {}
++  try {
++    filter = JSON.parse(q.get('filter') || '{}')
++  } catch (e) {
++    return false
++  }
++  const a = JSON.stringify(Object.keys(filter).sort().map((k) => [k, filter[k]]))
++  const b = JSON.stringify(Object.keys(l.filter).sort().map((k) => [k, l.filter[k]]))
++  return a === b
++}
++
++/** Gruppo della sidebar a cui appartiene la vista corrente (null = nessuno, es. Playlist). */
++export const groupOf = (pathname) => {
++  if (/^\/album(\/|$)/.test(pathname)) return 'album'
++  if (/^\/artist(\/|$)/.test(pathname)) return 'artist'
++  if (/^\/song(\/|$)/.test(pathname)) return 'song'
++  return null
++}
++
++/** [Byloth patch] Il gruppo contiene la voce selezionata? (album: rotta esatta /album/<tipo> come le sue voci) */
++export const groupHasActive = (group, location, albumTypes = []) => {
++  if (group === 'album') {
++    const m = /^\/album\/([^/]+)$/.exec(location.pathname)
++    return !!m && albumTypes.includes(m[1])
++  }
++  return Object.values(libraryLists(group)).some((l) => isListActive(group, l)(null, location))
++}
+diff --git a/ui/src/personal/SelectDefaultView.jsx b/ui/src/personal/SelectDefaultView.jsx
+index e90fd65..e1b33f4 100644
+--- a/ui/src/personal/SelectDefaultView.jsx
++++ b/ui/src/personal/SelectDefaultView.jsx
+@@ -1,22 +1,60 @@
++// [Byloth patch] Vista predefinita su due campi: categoria e, per Album/Artisti/Tracce, la vista specifica.
++import React, { useState } from 'react'
+ import { SelectInput, useTranslate } from 'react-admin'
+-import { getDefaultViewChoices, getStoredDefaultView } from './defaultViews'
++import albumLists from '../album/albumLists'
++import { libraryLists } from '../layout/libraryLists'
++import {
++  categoriesWithLists,
++  defaultViewCategories,
++  formatDefaultView,
++  parseDefaultView,
++} from './defaultViews'
+ 
+ export const SelectDefaultView = (props) => {
+   const translate = useTranslate()
+-  const current = getStoredDefaultView()
+-  const choices = getDefaultViewChoices(translate)
++  const [view, setView] = useState(parseDefaultView)
+ 
++  const save = (category, list) => {
++    const next = parseDefaultView(formatDefaultView(category, list))
++    localStorage.setItem('defaultView', formatDefaultView(next.category, next.list))
++    setView(next)
++  }
++
++  const categoryChoices = defaultViewCategories.map((c) => ({
++    id: c,
++    name: translate(`resources.${c}.name`, { smart_count: 2 }),
++  }))
++  const hasLists = categoriesWithLists.includes(view.category)
++  const lists = !hasLists ? {} : view.category === 'album' ? albumLists : libraryLists(view.category)
++  const listChoices = Object.keys(lists).map((type) => ({
++    id: type,
++    name: translate(`resources.album.lists.${type}`, { _: type }),
++  }))
++
++  // i due campi uno sotto l'altro (il form li mette nello stesso contenitore)
+   return (
+-    <SelectInput
+-      {...props}
+-      source="defaultView"
+-      label={translate('menu.personal.options.defaultView')}
+-      defaultValue={current}
+-      choices={choices}
+-      translateChoice={false}
+-      onChange={(event) => {
+-        localStorage.setItem('defaultView', event.target.value)
+-      }}
+-    />
++    <div style={{ display: 'flex', flexDirection: 'column' }}>
++      <SelectInput
++        {...props}
++        source="defaultView"
++        label={translate('menu.personal.options.defaultView')}
++        defaultValue={view.category}
++        choices={categoryChoices}
++        translateChoice={false}
++        onChange={(event) => save(event.target.value, null)}
++      />
++      {hasLists && (
++        <SelectInput
++          {...props}
++          key={view.category}
++          source={`defaultViewList_${view.category}`}
++          label={translate('menu.personal.options.defaultViewList', { _: 'Default list' })}
++          defaultValue={view.list}
++          choices={listChoices}
++          translateChoice={false}
++          onChange={(event) => save(view.category, event.target.value)}
++        />
++      )}
++    </div>
+   )
+ }
+diff --git a/ui/src/personal/defaultViews.js b/ui/src/personal/defaultViews.js
+index a5a2c07..8f65e97 100644
+--- a/ui/src/personal/defaultViews.js
++++ b/ui/src/personal/defaultViews.js
+@@ -18,3 +18,27 @@ export const getDefaultViewChoices = (translate) => [
+ 
+ export const getStoredDefaultView = () =>
+   localStorage.getItem('defaultView') || defaultAlbumList
++
++// [Byloth patch] Vista predefinita a due livelli: categoria (Album, Artisti, Tracce, Playlist, Radio) e, per le
++// prime tre, la vista (Tutti, Casuali, Preferiti, …). Valori salvati in localStorage 'defaultView':
++//   - album:      il tipo di elenco come prima ('recentlyAdded', 'random', …) → retrocompatibile;
++//   - artisti/tracce: 'artist:<tipo>' / 'song:<tipo>' ('artist' e 'song' da soli = vecchio valore = Tutti);
++//   - 'playlist' / 'radio'.
++export const defaultViewCategories = ['album', 'artist', 'song', 'playlist', 'radio']
++export const categoriesWithLists = ['album', 'artist', 'song']
++
++/** { category, list } dal valore salvato. */
++export const parseDefaultView = (value = getStoredDefaultView()) => {
++  if (value === 'playlist' || value === 'radio') return { category: value, list: null }
++  if (value === 'artist' || value === 'song') return { category: value, list: 'all' }
++  const m = /^(artist|song):(\w+)$/.exec(value)
++  if (m) return { category: m[1], list: m[2] }
++  return { category: 'album', list: albumLists[value] ? value : defaultAlbumList }
++}
++
++/** Valore da salvare per una categoria e (eventualmente) una vista. */
++export const formatDefaultView = (category, list) => {
++  if (category === 'album') return list && albumLists[list] ? list : defaultAlbumList
++  if (category === 'artist' || category === 'song') return `${category}:${list || 'all'}`
++  return category
++}
