@@ -119,6 +119,17 @@ body {
 .MuiGridListTileBar-actionIcon > span .MuiIconButton-root svg { font-size: ${v('size-icon-sm')}; }
 
 /* Menu, popover, tooltip: superficie e angoli coerenti anche dove il foglio non ha name */
+/* Spinner della barra in alto: centrati sul loro pulsante e nel colore d'accento (come lo spinner del player).
+   - "Aggiorna" (react-admin, .app-loader): sostituisce il pulsante da 40 px con una scatola da 48 (16 px + margini 16)
+     → stessa scatola del pulsante (20 px + margini 10), quindi stesso centro e niente spostamenti dei vicini.
+   - "Attività" (Navidrome): anello da 24 px in posizione assoluta a top/left 10 px, misurato su un pulsante da 48
+     → centrato con inset/margin (niente transform: la rotazione dello spinner usa già transform). */
+header .app-loader {
+  width: 20px !important; height: 20px !important; margin: 10px !important; color: ${v('accent')} !important;
+}
+header div:has(> .MuiIconButton-root) > .MuiCircularProgress-root {
+  inset: 0; margin: auto; color: ${v('accent')}; pointer-events: none;
+}
 #context-menu .MuiPaper-root, #menu-appbar .MuiPaper-root { min-width: 220px; }
 
 /* Menu utente (UserMenu, senza name): voci tutte allineate, intestazione col nome come overline */

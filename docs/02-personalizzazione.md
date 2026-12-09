@@ -182,3 +182,9 @@ Altre scoperte di questa revisione:
 - **Testarlo**: in Chromium le richieste media non passano da `page.route`; si ritarda `setAttribute('src')`
   sull'`<audio>` con uno script iniettato (dopo un `reload()`: un cambio di hash non crea un documento nuovo) e si
   preme "salta".
+- **Spinner della barra in alto**: "Aggiorna" (react-admin `.app-loader`, `CircularProgress` 16 px + margini 16 px =
+  scatola da 48) e l'anello di "Attività" (Navidrome, 24 px assoluto a `top/left: 10px`) sono tarati sul pulsante MUI
+  da 48 px: col tema (40/36 px) risultavano sfasati di 4 px. Il primo prende la scatola del pulsante (20 px + 10 px),
+  il secondo si centra con `inset: 0; margin: auto` (non `transform`, già usato dalla rotazione). Colore: accento.
+  Test: per "Attività" un `EventSource` finto che invia `scanStatus` di continuo (con un solo evento l'app ricontrolla lo
+  stato dal server e l'anello sparisce dopo ~1,5 s).

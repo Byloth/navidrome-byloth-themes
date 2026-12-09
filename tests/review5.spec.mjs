@@ -77,3 +77,61 @@ test('nessun elemento visibile del player usa il verde del pacchetto (desktop, c
     .map((e) => e.tagName + '.' + e.getAttribute('class')), GREEN)
   expect(green).toEqual([])
 })
+
+// Spinner della barra in alto (segnalazione successiva): centrati sul pulsante, colore d'accento, niente spostamenti.
+const headerGeom = (page) => page.evaluate(() => {
+  const c = (e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } }
+  const hdr = document.querySelector('header')
+  return {
+    buttons: Object.fromEntries([...hdr.querySelectorAll('.MuiIconButton-root')].map((b) => [b.getAttribute('aria-label'), c(b)])),
+    // posizioni dei pulsanti a destra di "Aggiorna" (le etichette cambiano con lo stato: si confrontano per posizione)
+    right: [...hdr.querySelectorAll('.MuiIconButton-root:not([aria-label="Aggiorna"])')].slice(1).map((b) => c(b).x),
+    spinners: [...hdr.querySelectorAll('.MuiCircularProgress-root')].map((s) => ({ ...c(s), color: getComputedStyle(s).color, loader: s.classList.contains('app-loader') })),
+  }
+})
+
+test('barra in alto: lo spinner di "Aggiorna" prende il posto del pulsante, centrato e color accento', async ({ page }) => {
+  await page.goto(`${BASE}/#/album`)
+  await settle(page)
+  const idle = await headerGeom(page)
+  await page.route(/\/api\/album/, async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue().catch(() => {}) })
+  await page.locator('header button[aria-label="Aggiorna"]').click()
+  await expect(page.locator('header .app-loader')).toBeVisible()
+  const g = await headerGeom(page)
+  const sp = g.spinners.find((s) => s.loader)
+  expect(Math.abs(sp.x - idle.buttons['Aggiorna'].x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(sp.y - idle.buttons['Aggiorna'].y)).toBeLessThanOrEqual(1)
+  expect(sp.color).toBe(rgb(resolve('accent', CURRENT)))
+  expect(g.right.length).toBeGreaterThan(0)
+  g.right.forEach((x, i) => expect(x, `pulsante ${i}`).toBeCloseTo(idle.right[i], 0)) // nessuno spostamento dei vicini
+})
+
+test('barra in alto: l\'anello di "Attività" durante una scansione è centrato sull\'icona e color accento', async ({ page }) => {
+  // stato "scansione in corso" simulato: un EventSource finto che invia aggiornamenti scanStatus continui, come
+  // una scansione vera (con un solo evento l'app ricontrolla lo stato dal server e l'anello sparisce dopo ~1,5 s)
+  await page.addInitScript(() => {
+    window.EventSource = class extends EventTarget {
+      constructor(url) {
+        super(); this.url = url; this.readyState = 1
+        let n = 0
+        this.timer = setInterval(() => this.dispatchEvent(new MessageEvent('scanStatus', {
+          data: JSON.stringify({ scanning: true, count: 10 + n++, folderCount: 2, error: '', scanType: 'quick', elapsedTime: 1000 }),
+        })), 250)
+      }
+      close() { clearInterval(this.timer) }
+    }
+  })
+  await page.goto(`${BASE}/#/album`)
+  await page.reload() // documento nuovo, perché lo script iniettato agisca
+  await settle(page)
+  const ring = page.locator('header .MuiCircularProgress-root:not(.app-loader)')
+  await expect(ring).toBeVisible({ timeout: 5000 })
+  // l'anello e il suo pulsante stanno nello stesso contenitore (l'etichetta del pulsante cambia con lo stato)
+  const g = await ring.evaluate((r) => {
+    const c = (e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } }
+    return { ring: c(r), button: c(r.parentElement.querySelector('.MuiIconButton-root')), color: getComputedStyle(r).color }
+  })
+  expect(Math.abs(g.ring.x - g.button.x), JSON.stringify(g)).toBeLessThanOrEqual(1)
+  expect(Math.abs(g.ring.y - g.button.y), JSON.stringify(g)).toBeLessThanOrEqual(1)
+  expect(g.color).toBe(rgb(resolve('accent', CURRENT)))
+})
